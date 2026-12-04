@@ -1,0 +1,199 @@
+dns:
+  enable: true
+  ipv6: false
+  respect-rules: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - +.lan
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - time.*.com
+    - ntp.*.com
+    - +.pool.ntp.org
+    - +.msftconnecttest.com
+    - +.msftncsi.com
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: false
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+  fallback: []
+  nameserver-policy:
+    "rule-set:hrules-private-direct,hrules-cn-direct,geosite-cn":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+
+proxy-groups:
+  - name: ⚡ 最低延迟 [自动]
+    type: url-test
+    include-all: true
+    exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    lazy: true
+    tolerance: 60
+
+  - name: 🌐 海外应用 [场景]
+    type: select
+    proxies:
+      - PROXY
+      - ⚡ 最低延迟 [自动]
+      - DIRECT
+    include-all: true
+    exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+
+  - name: 📺 流媒体 [场景]
+    type: select
+    proxies:
+      - PROXY
+      - ⚡ 最低延迟 [自动]
+      - DIRECT
+    include-all: true
+    exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+
+  - name: 🤖 AI 服务 [场景]
+    type: select
+    proxies:
+      - PROXY
+      - DIRECT
+    include-all: true
+    exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+
+  - name: 🚀 漏网之鱼 [自选]
+    type: select
+    proxies:
+      - PROXY
+      - 🌐 海外应用 [场景]
+      - ⚡ 最低延迟 [自动]
+      - DIRECT
+    include-all: true
+    exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+
+rule-providers:
+  hrules-private-direct:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/private_direct.yaml
+    path: ./providers/private_direct.yaml
+    interval: 86400
+  hrules-network-test:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/network_test.yaml
+    path: ./providers/network_test.yaml
+    interval: 86400
+  hrules-sensitive-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/sensitive_ai.yaml
+    path: ./providers/sensitive_ai.yaml
+    interval: 86400
+  hrules-general-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/general_ai.yaml
+    path: ./providers/general_ai.yaml
+    interval: 86400
+  hrules-streaming-media:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/streaming_media.yaml
+    path: ./providers/streaming_media.yaml
+    interval: 86400
+  hrules-youtube-media:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/youtube_media.yaml
+    path: ./providers/youtube_media.yaml
+    interval: 86400
+  hrules-telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/telegram.yaml
+    path: ./providers/telegram.yaml
+    interval: 86400
+  hrules-mainstream-proxy:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/mainstream_proxy.yaml
+    path: ./providers/mainstream_proxy.yaml
+    interval: 86400
+  hrules-apple-global:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_global.yaml
+    path: ./providers/apple_global.yaml
+    interval: 86400
+  hrules-apple-intelligence-route:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_intelligence_route.yaml
+    path: ./providers/apple_intelligence_route.yaml
+    interval: 86400
+  hrules-apple-private-relay-route:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_private_relay_route.yaml
+    path: ./providers/apple_private_relay_route.yaml
+    interval: 86400
+  hrules-cn-direct:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/cn_direct.yaml
+    path: ./providers/cn_direct.yaml
+    interval: 86400
+  geosite-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/geo/geosite-cn.mrs
+    path: ./providers/geosite-cn.mrs
+    interval: 86400
+  hrules-cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/geo/geoip-cn.mrs
+    path: ./providers/hrules-cn-ip.mrs
+    interval: 86400
+
+rules:
+  - RULE-SET,hrules-private-direct,DIRECT,no-resolve
+  - RULE-SET,hrules-cn-direct,DIRECT
+  - RULE-SET,geosite-cn,DIRECT
+  - RULE-SET,hrules-network-test,🤖 AI 服务 [场景]
+  - RULE-SET,hrules-sensitive-ai,🤖 AI 服务 [场景]
+  - RULE-SET,hrules-general-ai,🤖 AI 服务 [场景]
+  - RULE-SET,hrules-apple-intelligence-route,🤖 AI 服务 [场景]
+  - RULE-SET,hrules-streaming-media,📺 流媒体 [场景]
+  - RULE-SET,hrules-youtube-media,📺 流媒体 [场景]
+  - RULE-SET,hrules-telegram,🌐 海外应用 [场景],no-resolve
+  - RULE-SET,hrules-apple-private-relay-route,🌐 海外应用 [场景]
+  - RULE-SET,hrules-apple-global,🌐 海外应用 [场景]
+  - RULE-SET,hrules-mainstream-proxy,🌐 海外应用 [场景]
+  - RULE-SET,hrules-cn-ip,DIRECT
+  - MATCH,🚀 漏网之鱼 [自选]
