@@ -5,66 +5,8 @@
 #       请把各 select 组 proxies 中的 "- PROXY" 删掉）
 # ============================================================
 
-# ---------------- DNS ----------------
-dns:
-  enable: true
-  ipv6: false
-  listen: :53
-  respect-rules: true
-
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter-mode: blacklist
-  prefer-h3: false
-  use-hosts: false
-  use-system-hosts: false
-
-  # 引导解析器：解析 DoH 域名本身，必须直连可达
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-
-  # 解析节点域名，必须先解析成功才能连代理
-  proxy-server-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-
-  # 命中 DIRECT 的域名走本地 DoH
-  direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-  direct-nameserver-follow-policy: false
-
-  # 其余域名经代理走加密 DoH
-  nameserver:
-    - https://1.1.1.1/dns-query
-    - https://1.0.0.1/dns-query
-  fallback: []
-
-  # 国内域名强制本地解析
-  nameserver-policy:
-    "rule-set:hrules-private-direct,hrules-cn-direct,geosite-cn":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
-
-  # 这些域名不做 fake-ip
-  fake-ip-filter:
-    - +.lan
-    - +.local
-    - +.home.arpa
-    - localhost.ptlogin2.qq.com
-    - time.*.com
-    - ntp.*.com
-    - +.pool.ntp.org
-    - +.msftconnecttest.com
-    - +.msftncsi.com
-
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-      - 240.0.0.0/4
-      - 0.0.0.0/32
+# 说明：3x-ui 生成订阅时会丢弃 dns 段，因此本模板不含 DNS 配置；
+#       DNS 统一由客户端（Clash Verge 的 DNS 设置 / dns_config.yaml）管理。
 
 # ---------------- 策略组 ----------------
 proxy-groups:
