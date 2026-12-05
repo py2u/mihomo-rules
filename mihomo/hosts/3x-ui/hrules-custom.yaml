@@ -148,5 +148,5 @@ rules:
   - RULE-SET,hrules-mainstream-proxy,🌐 海外应用 [场景]
 
   # 兜底：国内 IP 直连，其余全部走漏网之鱼
-  - RULE-SET,hrules-cn-ip,DIRECT
+  - RULE-SET,hrules-cn-ip,DIRECT,no-resolve
   - MATCH,🚀 漏网之鱼 [自选]
