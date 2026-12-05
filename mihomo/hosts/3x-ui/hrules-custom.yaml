@@ -1,10 +1,53 @@
+# ============================================================
+# mihomo-rules / 3x-ui 自定义配置模板
+# 规则与场景数据全部自托管于 github.com/py2u/mihomo-rules
+# 依赖：3x-ui 自动生成的 PROXY 策略组（订阅里没有 PROXY 时，
+#       请把各 select 组 proxies 中的 "- PROXY" 删掉）
+# ============================================================
+
+# ---------------- DNS ----------------
 dns:
   enable: true
   ipv6: false
+  listen: :53
   respect-rules: true
+
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter-mode: blacklist
+  prefer-h3: false
+  use-hosts: false
+  use-system-hosts: false
+
+  # 引导解析器：解析 DoH 域名本身，必须直连可达
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 解析节点域名，必须先解析成功才能连代理
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 命中 DIRECT 的域名走本地 DoH
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: false
+
+  # 其余域名经代理走加密 DoH
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://1.0.0.1/dns-query
+  fallback: []
+
+  # 国内域名强制本地解析
+  nameserver-policy:
+    "rule-set:hrules-private-direct,hrules-cn-direct,geosite-cn":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+
+  # 这些域名不做 fake-ip
   fake-ip-filter:
     - +.lan
     - +.local
@@ -15,25 +58,15 @@ dns:
     - +.pool.ntp.org
     - +.msftconnecttest.com
     - +.msftncsi.com
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  proxy-server-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-  direct-nameserver-follow-policy: false
-  nameserver:
-    - https://1.1.1.1/dns-query
-    - https://dns.google/dns-query
-  fallback: []
-  nameserver-policy:
-    "rule-set:hrules-private-direct,hrules-cn-direct,geosite-cn":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
 
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+      - 0.0.0.0/32
+
+# ---------------- 策略组 ----------------
 proxy-groups:
   - name: ⚡ 最低延迟 [自动]
     type: url-test
@@ -67,6 +100,7 @@ proxy-groups:
     type: select
     proxies:
       - PROXY
+      - ⚡ 最低延迟 [自动]
       - DIRECT
     include-all: true
     exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
@@ -81,8 +115,9 @@ proxy-groups:
     include-all: true
     exclude-filter: (?i)^DIRECT$|剩余|到期|有效期|官网|官方|网址|订阅|重置|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
 
+# ---------------- 规则集 ----------------
 rule-providers:
-  hrules-private-direct:
+  hrules-private-direct: &p
     type: http
     behavior: classical
     format: yaml
@@ -90,82 +125,49 @@ rule-providers:
     path: ./providers/private_direct.yaml
     interval: 86400
   hrules-network-test:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/network_test.yaml
     path: ./providers/network_test.yaml
-    interval: 86400
   hrules-sensitive-ai:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/sensitive_ai.yaml
     path: ./providers/sensitive_ai.yaml
-    interval: 86400
   hrules-general-ai:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/general_ai.yaml
     path: ./providers/general_ai.yaml
-    interval: 86400
   hrules-streaming-media:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/streaming_media.yaml
     path: ./providers/streaming_media.yaml
-    interval: 86400
   hrules-youtube-media:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/youtube_media.yaml
     path: ./providers/youtube_media.yaml
-    interval: 86400
   hrules-telegram:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/telegram.yaml
     path: ./providers/telegram.yaml
-    interval: 86400
   hrules-mainstream-proxy:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/mainstream_proxy.yaml
     path: ./providers/mainstream_proxy.yaml
-    interval: 86400
   hrules-apple-global:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_global.yaml
     path: ./providers/apple_global.yaml
-    interval: 86400
   hrules-apple-intelligence-route:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_intelligence_route.yaml
     path: ./providers/apple_intelligence_route.yaml
-    interval: 86400
   hrules-apple-private-relay-route:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/apple_private_relay_route.yaml
     path: ./providers/apple_private_relay_route.yaml
-    interval: 86400
   hrules-cn-direct:
-    type: http
-    behavior: classical
-    format: yaml
+    <<: *p
     url: https://raw.githubusercontent.com/py2u/mihomo-rules/main/mihomo/scenes/cn_direct.yaml
     path: ./providers/cn_direct.yaml
-    interval: 86400
   geosite-cn:
     type: http
     behavior: domain
@@ -181,19 +183,36 @@ rule-providers:
     path: ./providers/hrules-cn-ip.mrs
     interval: 86400
 
+# ---------------- 规则 ----------------
 rules:
+  # 内网/本机地址永远直连
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+
+  # 国内直连
   - RULE-SET,hrules-private-direct,DIRECT,no-resolve
   - RULE-SET,hrules-cn-direct,DIRECT
   - RULE-SET,geosite-cn,DIRECT
+
+  # AI 场景
   - RULE-SET,hrules-network-test,🤖 AI 服务 [场景]
   - RULE-SET,hrules-sensitive-ai,🤖 AI 服务 [场景]
   - RULE-SET,hrules-general-ai,🤖 AI 服务 [场景]
   - RULE-SET,hrules-apple-intelligence-route,🤖 AI 服务 [场景]
+
+  # 流媒体
   - RULE-SET,hrules-streaming-media,📺 流媒体 [场景]
   - RULE-SET,hrules-youtube-media,📺 流媒体 [场景]
+
+  # 海外应用
   - RULE-SET,hrules-telegram,🌐 海外应用 [场景],no-resolve
   - RULE-SET,hrules-apple-private-relay-route,🌐 海外应用 [场景]
   - RULE-SET,hrules-apple-global,🌐 海外应用 [场景]
   - RULE-SET,hrules-mainstream-proxy,🌐 海外应用 [场景]
+
+  # 兜底：国内 IP 直连，其余全部走漏网之鱼
   - RULE-SET,hrules-cn-ip,DIRECT
   - MATCH,🚀 漏网之鱼 [自选]
