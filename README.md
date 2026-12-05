@@ -1,6 +1,6 @@
 # mihomo-rules
 
-基于 [hcloudlab/Hrules](https://github.com/hcloudlab/Hrules) 与 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 定制的自托管 Mihomo 规则仓库。
+独立维护的自托管 Mihomo 规则仓库。
 
 ## 定制特性
 
@@ -23,10 +23,6 @@
 > [!NOTE]
 > 如果你的订阅配置不是来自 3x-ui（不存在自动生成的 `PROXY` 策略组），请在使用前将模板各 `select` 组 `proxies` 中的 `- PROXY` 移除。
 
-## 更新上游规则
+## 维护
 
-运行以下脚本即可从上游重新拉取全部场景规则与 `.mrs` 文件：
-
-```bash
-python3 scripts/sync_upstream.py
-```
+`mihomo/scenes/` 与 `mihomo/geo/` 中的规则数据由本仓库维护；模板仅引用本仓库提供的规则文件。
